@@ -72,11 +72,16 @@ let
       # forever. voxtype transcribes what it has when the cap fires.
       max_duration_secs = 300;
 
-      # Nothing is typed while the key is held, so a quiet cue at start and stop
-      # on top of the panel is what tells you the session is live.
+      # The cues stay on but sit just under audible. Nothing is typed while the key
+      # is held and the panel is not always in view, so the start/stop clicks and
+      # the error tone are the only sign a session is live or failed; `subtle` is
+      # already a pair of 50 ms clicks and `volume` turns them down without losing
+      # the error cue, which `enabled = false` would mute along with everything
+      # else. Range is 0.0 (silent) to 1.0.
       feedback = {
         enabled = true;
         theme = "subtle";
+        volume = 0.2;
       };
     };
 
@@ -92,9 +97,18 @@ let
       # inference, 22 s in 0.46 s, against 45 s for the whisper stack this replaced.
       streaming = false;
 
-      # Keep ~1.2 GB of weights resident instead of re-reading 652 MB per
-      # dictation (a cold load costs 0.9 s).
-      on_demand_loading = false;
+      # Load the model per dictation instead of keeping ~1.2 GB of weights resident
+      # for the whole session. The daemon starts the load in the background when the
+      # recording starts and only waits for it when the key is released, so the
+      # ~0.9 s cold load is hidden by any recording longer than a second; only
+      # sub-second dictations notice. Freeing the model is worth more here than the
+      # latency, because Strata holds 40 GiB of the 60 GiB installed and the ONNX
+      # session peaks near 1.2 GiB on top of that.
+      #
+      # There is no "stay warm for two idle minutes" option: voxtype's
+      # `cold_model_timeout_secs` evicts idle *secondary* models only, and the
+      # primary model is never evicted. `false` keeps it loaded permanently.
+      on_demand_loading = true;
     };
     output = {
       mode = "type";
