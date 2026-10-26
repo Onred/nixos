@@ -93,8 +93,10 @@ let
       # force-promotes `push_to_talk` to `toggle` whenever the cache-aware
       # streaming pipeline is on, because partials typed at the cursor clobber the
       # held-key state on libinput-backed compositors and the release never fires.
-      # Batch is also the faster path per word: 11 s of speech in 0.23 s of
-      # inference, 22 s in 0.46 s, against 45 s for the whisper stack this replaced.
+      # Batch is also the faster path per word: 0.16 s of inference for 7.4 s of
+      # speech, 0.72 s for 31 s, 4.8 s for 125 s, 8.8 s for 188 s, against 45 s for
+      # the whisper stack this replaced. Nothing is chunked or trimmed on this path:
+      # the whole recording goes into one transcribe call.
       streaming = false;
 
       # Load the model per dictation instead of keeping ~1.2 GB of weights resident
@@ -108,6 +110,8 @@ let
       # There is no "stay warm for two idle minutes" option: voxtype's
       # `cold_model_timeout_secs` evicts idle *secondary* models only, and the
       # primary model is never evicted. `false` keeps it loaded permanently.
+      # Measured peak with this setting on: 1.2 GiB for a few seconds of speech,
+      # 2.0 GiB for a two-minute dictation, 2.7 GiB for a three-minute one.
       on_demand_loading = true;
     };
     output = {

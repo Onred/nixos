@@ -8,14 +8,18 @@
     output = 16384;
   };
 
-  # NVIDIA Parakeet TDT 0.6B v3, English-only, quantised: the batch model
-  # voxtype loads as `parakeet-tdt-0.6b-v3-int8`, in the `encoder-model.*` /
-  # `decoder_joint-model.*` naming that its batch TDT loader looks for.
+  # NVIDIA Parakeet TDT 0.6B v3, multilingual (25 languages, automatic language
+  # detection), quantised: the batch model voxtype loads as
+  # `parakeet-tdt-0.6b-v3-int8`, in the `encoder-model.*` / `decoder_joint-model.*`
+  # naming that its batch TDT loader looks for.
   # Pinned per file at the revisions HEAD reported on 2026-10-27; the big hashes
   # are the Hugging Face LFS oids (plain SHA-256 of the resolved file).
   #
-  # The int8 set is 670 MB against 2.7 GB for the fp32 set, and it is the faster
-  # of the two on this CPU: 11 s of speech in 0.23 s of inference.
+  # The int8 set is 670 MB against 2.7 GB for the fp32 set, and it loads faster
+  # (0.86 s against 1.2 s) while transcribing at the same speed on this CPU. The
+  # encoder is the aggressive compressed export, which measurably loses words when
+  # the audio is not clean: at 5 dB of rumble it reads 17 % of words wrong on a
+  # test clip where the fp32 export and the parakeet-ultra int8 export read none.
   parakeet = {
     baseUrl = "https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/main";
     files = [
