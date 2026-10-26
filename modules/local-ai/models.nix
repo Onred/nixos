@@ -8,37 +8,33 @@
     output = 16384;
   };
 
-  # NVIDIA Parakeet Unified EN 0.6B (TDT v3 family), English-only, cache-aware
-  # streaming export in the layout voxtype's `parakeet-unified-en-0.6b` expects.
-  # Pinned per file at the revisions HEAD reported on 2026-10-27; the hashes are
-  # the Hugging Face LFS oids (plain SHA-256 of the resolved file).
+  # NVIDIA Parakeet TDT 0.6B v3, English-only, quantised: the batch model
+  # voxtype loads as `parakeet-tdt-0.6b-v3-int8`, in the `encoder-model.*` /
+  # `decoder_joint-model.*` naming that its batch TDT loader looks for.
+  # Pinned per file at the revisions HEAD reported on 2026-10-27; the big hashes
+  # are the Hugging Face LFS oids (plain SHA-256 of the resolved file).
   #
-  # The *.int8.onnx set is used instead of the fp16 set: 663 MB instead of
-  # 2.66 GB, and parakeet-rs prefers the quantised encoder/decoder automatically
-  # when they are what the directory contains.
+  # The int8 set is 670 MB against 2.7 GB for the fp32 set, and it is the faster
+  # of the two on this CPU: 11 s of speech in 0.23 s of inference.
   parakeet = {
-    baseUrl = "https://huggingface.co/bobNight/parakeet-unified-en-0.6b-onnx/resolve/main";
+    baseUrl = "https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/main";
     files = [
       {
-        name = "encoder.int8.onnx";
-        sha256 = "c81adfab77634e00c1668a221a14f244c5fb3409e7c14eeebaf6ac963425910f";
+        name = "encoder-model.int8.onnx";
+        sha256 = "6139d2fa7e1b086097b277c7149725edbab89cc7c7ae64b23c741be4055aff09";
       }
       {
-        name = "encoder.int8.onnx.data";
-        sha256 = "3d54dd04646c15677bd2844a84df3770b12cc1ce183481f7b6e0def31c92114a";
+        name = "decoder_joint-model.int8.onnx";
+        sha256 = "eea7483ee3d1a30375daedc8ed83e3960c91b098812127a0d99d1c8977667a70";
       }
       {
-        name = "decoder_joint.int8.onnx";
-        sha256 = "7f76ad5f35035f25630075699c6c942a2c0c05ff42cb398f966f3c256d148e1e";
-      }
-      {
-        name = "tokenizer.model";
-        sha256 = "07d4e5a63840a53ab2d4d106d2874768143fb3fbdd47938b3910d2da05bfb0a9";
-      }
-      {
-        # Plain git file, not LFS, so this one is a locally computed SHA-256.
+        # Plain git files, not LFS, so these two are locally computed SHA-256s.
         name = "vocab.txt";
-        sha256 = "ae61c9b743cb47c04ce6fb130444210646ed0f40c953c77ee1855185960af94f";
+        sha256 = "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d";
+      }
+      {
+        name = "config.json";
+        sha256 = "666903c76b9798caf2c210afd4f6cd60b08a8dbf9800ec8d7a3bc0d2148ac466";
       }
     ];
   };
