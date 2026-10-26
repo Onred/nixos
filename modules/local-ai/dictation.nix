@@ -19,7 +19,7 @@ let
     sha256 = f.sha256;
   };
 
-  parakeetModel = pkgs.runCommand "parakeet-tdt-0.6b-v3-int8" { } (
+  parakeetModel = pkgs.runCommand "parakeet-ultra-int8" { } (
     ''
       mkdir -p "$out"
     ''
@@ -93,16 +93,16 @@ let
       # force-promotes `push_to_talk` to `toggle` whenever the cache-aware
       # streaming pipeline is on, because partials typed at the cursor clobber the
       # held-key state on libinput-backed compositors and the release never fires.
-      # Batch is also the faster path per word: 0.16 s of inference for 7.4 s of
-      # speech, 0.72 s for 31 s, 4.8 s for 125 s, 8.8 s for 188 s, against 45 s for
-      # the whisper stack this replaced. Nothing is chunked or trimmed on this path:
-      # the whole recording goes into one transcribe call.
+      # Batch is also the faster path per word: 0.14 s of inference for 7.4 s of
+      # speech, 0.54 s for 31 s, 1.36 s for 62 s, 3.9 s for 125 s, 6.7 s for 188 s,
+      # against 45 s for the whisper stack this replaced. Nothing is chunked or trimmed
+      # on this path: the whole recording goes into one transcribe call.
       streaming = false;
 
       # Load the model per dictation instead of keeping ~1.2 GB of weights resident
       # for the whole session. The daemon starts the load in the background when the
       # recording starts and only waits for it when the key is released, so the
-      # ~0.9 s cold load is hidden by any recording longer than a second; only
+      # ~0.7 s cold load is hidden by any recording longer than a second; only
       # sub-second dictations notice. Freeing the model is worth more here than the
       # latency, because Strata holds 40 GiB of the 60 GiB installed and the ONNX
       # session peaks near 1.2 GiB on top of that.
@@ -111,7 +111,7 @@ let
       # `cold_model_timeout_secs` evicts idle *secondary* models only, and the
       # primary model is never evicted. `false` keeps it loaded permanently.
       # Measured peak with this setting on: 1.2 GiB for a few seconds of speech,
-      # 2.0 GiB for a two-minute dictation, 2.7 GiB for a three-minute one.
+      # 2.4 GiB for a two-minute dictation, 3.4 GiB for a three-minute one.
       on_demand_loading = true;
     };
     output = {
