@@ -26,7 +26,7 @@ in
           --volume /var/lib/strata:/data
           --ulimit memlock=-1:-1
           --shm-size=2g
-          --memory=36g --memory-swap=36g
+          --memory=40g --memory-swap=40g
           --stop-timeout=120
           --env FAMILY=${models.qwen.family}
           --env MODEL=${models.qwen.quant}
@@ -36,7 +36,7 @@ in
           --env KV=int8
           --env TUNE=skip
           --env API_KEY=strata-local-only
-          --env 'STRATA_SET=vram-reserve-mib=4564 resident-experts=true'
+          --env 'STRATA_SET=vram-reserve-mib=2048 resident-experts=true'
           ghcr.io/niko1221/strata:latest-cuda13
         '';
         cmdStop = "${pkgs.docker}/bin/docker stop --time 120 strata-qwen";
