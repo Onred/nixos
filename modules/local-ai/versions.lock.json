@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "data": {
+    "brave": {
+      "version": "2.1.4"
+    },
+    "parakeet": {
+      "version": "b4508be0373bcd39598369c1473454f826b71815"
+    },
+    "qwen": {
+      "version": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/IQ3_XXS"
+    },
+    "strata": {
+      "version": "sha256:db96cd9b111c930f7deb77444f38f66e53db43af57644a33a9e8a2f05f038360"
+    }
+  }
+}

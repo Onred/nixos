@@ -1,0 +1,22 @@
+[__config__]
+oldver = "versions.lock.json"
+newver = "candidates.json"
+
+[brave]
+source = "npm"
+npm = "@brave/brave-search-mcp-server"
+
+[strata]
+source = "cmd"
+cmd = "skopeo inspect --override-os linux --override-arch amd64 --format '{{.Digest}}' docker://ghcr.io/niko1221/strata:latest-cuda13"
+
+[parakeet]
+source = "git"
+git = "https://huggingface.co/marcosremar2/parakeet-ultra-onnx"
+branch = "main"
+use_commit = true
+
+# Keep the large model's source and quantization fixed until explicitly edited.
+[qwen]
+source = "manual"
+manual = "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/IQ3_XXS"

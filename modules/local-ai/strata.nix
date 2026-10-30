@@ -2,6 +2,7 @@
 
 let
   models = import ./models.nix;
+  versions = (builtins.fromJSON (builtins.readFile ./versions.lock.json)).data;
 in
 {
   virtualisation.docker.enable = true;
@@ -20,7 +21,7 @@ in
         ttl = 120;
         unloadTimeout = 150;
         cmd = ''
-          ${pkgs.docker}/bin/docker run --rm --pull=always --name strata-qwen
+          ${pkgs.docker}/bin/docker run --rm --pull=missing --name strata-qwen
           --device=nvidia.com/gpu=all
           --publish 127.0.0.1:''${PORT}:8080
           --volume /var/lib/strata:/data
@@ -37,7 +38,7 @@ in
           --env TUNE=skip
           --env API_KEY=strata-local-only
           --env 'STRATA_SET=vram-reserve-mib=2048 resident-experts=true'
-          ghcr.io/niko1221/strata:latest-cuda13
+          ghcr.io/niko1221/strata@${versions.strata.version}
         '';
         cmdStop = "${pkgs.docker}/bin/docker stop --time 120 strata-qwen";
       };
