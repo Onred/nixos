@@ -8,7 +8,6 @@
     ./packages.nix
     ./gaming.nix
     ./virtualisation.nix
-    ./gpu-passthrough.nix
     ./restic.nix
     ./local-ai
   ];

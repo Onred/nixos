@@ -58,7 +58,26 @@
   ];
 
   boot = {
-    kernelPackages = pkgs.linuxPackages_latest;
+    # Temporary RC pin until linuxPackages_latest includes Linux 7.4.
+    kernelPackages = pkgs.linuxPackagesFor (
+      pkgs.buildLinux {
+        version = "7.4-rc1";
+        modDirVersion = "7.4.0-rc1";
+        src = pkgs.fetchurl {
+          url = "https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc1.tar.gz";
+          hash = "sha256-sZ3UE/p8xAWd6NqyNDIIWOhqvcFcfE2Dnv8VsOKsOe4=";
+        };
+        kernelPatches = [
+          pkgs.kernelPatches.bridge_stp_helper
+          pkgs.kernelPatches.request_key_helper
+        ];
+        # Removed in 7.4; still requested by this Nixpkgs kernel configuration.
+        structuredExtraConfig = {
+          GOOGLE_FIRMWARE = lib.mkForce lib.kernel.unset;
+          KVM_MMIO = lib.mkForce lib.kernel.unset;
+        };
+      }
+    );
     loader = {
       efi.canTouchEfiVariables = true;
       limine = {

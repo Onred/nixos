@@ -12,6 +12,12 @@
   programs.gamescope.enable = true;
   programs.gamemode.enable = true;
 
+  # Run the CurseForge Linux AppImage for World of Warcraft addons.
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
+
   users.users.${username} = {
     extraGroups = [ "gamemode" ];
     packages = with pkgs; [

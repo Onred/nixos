@@ -8,14 +8,19 @@
 {
   programs.direnv.enable = true;
   programs.firefox.enable = true;
+  programs.localsend = {
+    enable = true;
+    openFirewall = true;
+  };
   programs.nix-ld.enable = true;
 
   users.users.${username}.packages = [
     pkgs.alacritty
+    pkgs.chromium
     pkgs.discord
     pkgs.drawy
+    pkgs.gearlever
     pkgs.libreoffice-qt6
-    pkgs.localsend
     pkgs.pavucontrol
     pkgs.vscode
     pkgs.zed-editor
