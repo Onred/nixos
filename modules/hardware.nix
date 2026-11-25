@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ ... }:
 
 {
   networking.networkmanager.settings.connection."ethernet.wake-on-lan" = "magic";
@@ -12,33 +12,6 @@
     open = true;
     nvidiaSettings = false;
     branch = "latest";
-    # Temporary compatibility for NVIDIA 615.78.08 on Linux 7.4.
-    package =
-      let
-        driver = config.boot.kernelPackages.nvidiaPackages.latest;
-      in
-      driver
-      // {
-        open = driver.open.overrideAttrs (old: {
-          patches = (old.patches or [ ]) ++ [
-            (pkgs.writeText "nvidia-linux-7.4.patch" ''
-              --- a/kernel-open/nvidia-uvm/uvm_hmm.c
-              +++ b/kernel-open/nvidia-uvm/uvm_hmm.c
-              @@ -4040 +4040 @@
-              -           (vma->vm_flags & VM_SPECIAL) ||
-              +           (vma->vm_flags & (VM_IO | VM_DONTEXPAND | VM_PFNMAP | VM_MIXEDMAP)) ||
-              @@ -4042 +4042 @@
-              -           is_vm_hugetlb_page(vma);
-              +           vma_is_hugetlb(vma);
-              --- a/kernel-open/nvidia-drm/nvidia-drm-drv.c
-              +++ b/kernel-open/nvidia-drm/nvidia-drm-drv.c
-              @@ -67 +67 @@
-              -#include <drm/drm_fb_helper.h>
-              +#include <drm/clients/drm_fbdev_helper.h>
-            '')
-          ];
-        });
-      };
     modesetting.enable = true;
     moduleParams.nvidia.NVreg_TemporaryFilePath = "/var/tmp";
   };

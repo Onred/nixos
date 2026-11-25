@@ -2,7 +2,7 @@
   description = "Onred's NixOS configuration";
 
   inputs = {
-    nixpkgs.url = "nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/release-26.11";
     # nixpkgs.url = "nixpkgs/nixos-26.11";
 
     nixpkgs-unstable.url = "nixpkgs/nixos-unstable";

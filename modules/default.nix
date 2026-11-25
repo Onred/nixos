@@ -1,6 +1,8 @@
 {
   imports = [
     ./system.nix
+    ./boot.nix
+    ./eac
     ./disko.nix
     ./impermanence.nix
     ./hardware.nix

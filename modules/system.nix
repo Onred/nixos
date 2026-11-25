@@ -8,6 +8,8 @@
 }:
 
 {
+  boot.kernelPackages = pkgs.linuxPackages_testing;
+
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
@@ -52,45 +54,16 @@
 
   services.printing.enable = true;
 
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
+
   environment.persistence."/persist".directories = [
     "/var/lib/AccountsService"
     "/var/lib/fwupd"
   ];
-
-  boot = {
-    # Temporary RC pin until linuxPackages_latest includes Linux 7.4.
-    kernelPackages = pkgs.linuxPackagesFor (
-      pkgs.buildLinux {
-        version = "7.4-rc1";
-        modDirVersion = "7.4.0-rc1";
-        src = pkgs.fetchurl {
-          url = "https://github.com/torvalds/linux/archive/refs/tags/v7.4-rc1.tar.gz";
-          hash = "sha256-sZ3UE/p8xAWd6NqyNDIIWOhqvcFcfE2Dnv8VsOKsOe4=";
-        };
-        kernelPatches = [
-          pkgs.kernelPatches.bridge_stp_helper
-          pkgs.kernelPatches.request_key_helper
-        ];
-        # Removed in 7.4; still requested by this Nixpkgs kernel configuration.
-        structuredExtraConfig = {
-          GOOGLE_FIRMWARE = lib.mkForce lib.kernel.unset;
-          KVM_MMIO = lib.mkForce lib.kernel.unset;
-        };
-      }
-    );
-    loader = {
-      efi.canTouchEfiVariables = true;
-      limine = {
-        enable = true;
-        secureBoot.enable = true;
-        resolution = lib.mkDefault "2560x1440";
-        style = {
-          graphicalTerminal.background = lib.mkDefault "ff000000";
-          wallpapers = lib.mkOverride 900 [ ../wallpapers/limine.png ];
-        };
-      };
-    };
-  };
 
   system.stateVersion = "26.11";
 }
