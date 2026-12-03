@@ -2,10 +2,12 @@
   description = "Onred's NixOS configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/release-26.11";
-    # nixpkgs.url = "nixpkgs/nixos-26.11";
+    nixpkgs.url = "nixpkgs/nixos-26.11";
 
-    nixpkgs-unstable.url = "nixpkgs/nixos-unstable";
+    codex = {
+      url = "github:sadjow/codex-cli-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     disko = {
       url = "github:nix-community/disko/latest";
@@ -28,11 +30,6 @@
         username = "onred";
         fullName = "Onred";
         hostName = "nixos";
-
-        unstable = import inputs.nixpkgs-unstable {
-          system = "x86_64-linux";
-          config.allowUnfree = true;
-        };
       };
 
       modules = [ ./configuration.nix ];

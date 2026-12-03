@@ -2,11 +2,23 @@
 let
   release = "7.3.5-2";
   version = lib.head (lib.splitString "-" release);
-  nvidiaVersion = pkgs.linuxPackages_testing.nvidiaPackages.latest.version;
+  nvidiaVersion = "620.73.04";
+  nvidiaUserspace = pkgs.linuxPackages_latest.nvidiaPackages.mkDriver {
+    version = nvidiaVersion;
+    sha256_64bit = "sha256-tfLi1dqENbMlOTBAFbib9+si/grsjNaQW3puip+bjxs=";
+    sha256_aarch64 = "sha256-45QZFS3Hs9hN4tKRrfmripADVpZQqksB7pAEZaS+XkA=";
+    openSha256 = "sha256-+GPU2bXC/QWZTt0eH3dTvI0bMAta1GCdU2WFI4E4LWE=";
+    settingsSha256 = "sha256-Wrv0F7Eo9X/0Xv5DclI9aIe3FcRtbu9okQJuWBjL8es=";
+    persistencedSha256 = "sha256-QOndl1q7veD5aB6AfEe0/K2QHR8+ftLsei/aQrUCN3Q=";
+  };
   modDirVersion = "${release}-cachyos-eac";
 
   fetch = file: hash: pkgs.fetchurl {
-    url = "https://mirror.cachyos.org/repo/x86_64/cachyos/${file}";
+    urls = [
+      "https://archive.cachyos.org/archive/cachyos/${file}"
+      "https://cdn77.cachyos.org/repo/x86_64/cachyos/${file}"
+      "https://us.cachyos.org/repo/x86_64/cachyos/${file}"
+    ];
     inherit hash;
   };
   unpack = name: src: pkgs.runCommand name { nativeBuildInputs = [ pkgs.zstd ]; } ''
@@ -110,5 +122,6 @@ let
     depmod -b "$out" -a ${modDirVersion}
   '';
 in {
-  inherit kernel nvidia modules bootloader certificate certificateDER modDirVersion;
+  driver = nvidiaUserspace // { open = nvidia; };
+  inherit kernel nvidia modules bootloader certificate certificateDER modDirVersion nvidiaVersion;
 }

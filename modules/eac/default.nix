@@ -1,7 +1,6 @@
 { pkgs, lib, ... }:
 let
   eac = import ./artifacts.nix { inherit pkgs lib; };
-  driver = pkgs.linuxPackages_testing.nvidiaPackages.latest;
 in {
   # NixOS creates the boot entry and retains the specialised system itself.
   specialisation.eac.configuration = {
@@ -21,7 +20,7 @@ in {
       "sysctl.kernel.kexec_load_disabled=1"
     ];
     security.lsm = lib.mkForce [ "landlock" "lockdown" "yama" "integrity" "bpf" ];
-    hardware.nvidia.package = driver // { open = eac.nvidia; };
+    hardware.nvidia.package = eac.driver;
   };
 
   environment.etc."cachyos-eac/ca.crt".source = eac.certificate;
