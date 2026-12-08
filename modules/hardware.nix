@@ -16,9 +16,6 @@
     moduleParams.nvidia.NVreg_TemporaryFilePath = "/var/tmp";
   };
 
-  # Plasma Wayland discovers GPUs at runtime; avoid Xorg's fixed PRIME bus IDs.
-  services.switcherooControl.enable = true;
-
   fileSystems."/mnt/data" = {
     device = "/dev/disk/by-label/data";
     fsType = "ext4";
@@ -61,6 +58,12 @@
         };
       }
     ];
+  };
+
+  services.pipewire.extraConfig.pipewire."60-minimum-quantum" = {
+    "context.properties" = {
+      "default.clock.min-quantum" = 256;
+    };
   };
 
   services.pipewire.wireplumber.extraConfig."50-evo4-pro-audio" = {

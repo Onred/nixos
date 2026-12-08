@@ -1,21 +1,25 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
+
+let
+  esp = config.boot.loader.efi.efiSysMountPoint;
+  grubId = config.system.nixos.distroName + lib.replaceStrings [ "/" ] [ "-" ] esp;
+in
 {
+  boot.kernelParams = [ "iommu.passthrough=0" ];
+
   boot.loader = {
-    systemd-boot = {
+    grub = {
       enable = true;
+      devices = lib.mkForce [ "nodev" ];
+      efiSupport = lib.mkDefault true;
+      copyKernels = true;
       configurationLimit = 6;
-      editor = false;
-      # Sign normal kernels and systemd-boot with this machine's enrolled key.
       extraInstallCommands = lib.mkDefault ''
-        for entry in /boot/loader/entries/*.conf; do
-          while read -r key path rest; do
-            if [ "$key" = linux ]; then
-              ${pkgs.sbctl}/bin/sbctl sign "/boot$path"
-            fi
-          done < "$entry"
+        for kernel in ${lib.escapeShellArg esp}/kernels/*-bzImage; do
+          [ -f "$kernel" ] || continue
+          ${pkgs.sbctl}/bin/sbctl sign "$kernel"
         done
-        ${pkgs.sbctl}/bin/sbctl sign /boot/EFI/systemd/systemd-bootx64.efi
-        ${pkgs.sbctl}/bin/sbctl sign /boot/EFI/BOOT/BOOTX64.EFI
+        ${pkgs.sbctl}/bin/sbctl sign ${lib.escapeShellArg "${esp}/EFI/${grubId}/grubx64.efi"}
       '';
     };
     timeout = 8;

@@ -2,7 +2,7 @@
   imports = [
     ./system.nix
     ./boot.nix
-    ./eac
+    ./eac-ogc
     ./disko.nix
     ./impermanence.nix
     ./hardware.nix

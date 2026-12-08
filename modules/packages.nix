@@ -16,6 +16,10 @@ in
     openFirewall = true;
   };
   programs.nix-ld.enable = true;
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
 
   users.users.${username}.packages = with pkgs; [
     alacritty
