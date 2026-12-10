@@ -2,6 +2,7 @@
 
 let
   models = import ./models.nix;
+  versions = (builtins.fromJSON (builtins.readFile ./versions.lock.json)).data;
 in
 {
   users.users.${username}.packages = [
@@ -41,7 +42,7 @@ in
       command = [
         "${pkgs.nodejs}/bin/npx"
         "--yes"
-        "@brave/brave-search-mcp-server@latest"
+        "@brave/brave-search-mcp-server@${versions.brave.version}"
         "--transport"
         "stdio"
       ];

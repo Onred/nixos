@@ -25,6 +25,19 @@
     };
   };
 
+  systemd.user.paths.plasma-refresh-application-menu = {
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    unitConfig.ConditionUser = username;
+    pathConfig.PathChanged = "%h/.local/share/applications";
+  };
+  systemd.user.services.plasma-refresh-application-menu = {
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.kdePackages.kservice}/bin/kbuildsycoca6 --noincremental";
+    };
+  };
+
   programs.kdeconnect.enable = true;
   environment.systemPackages = [ pkgs.kdePackages.plasma-vault ];
 

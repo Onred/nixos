@@ -6,6 +6,9 @@
     remotePlay.openFirewall = true;
     package = pkgs.steam.override {
       extraArgs = "-pipewire";
+      extraProfile = ''
+        export XCURSOR_PATH="${pkgs.kdePackages.breeze}/share/icons''${XCURSOR_PATH:+:$XCURSOR_PATH}"
+      '';
     };
   };
 
@@ -25,5 +28,9 @@
     "/home/${username}/.local/share/Steam/steamapps/downloading"
     "/home/${username}/.local/share/Steam/steamapps/shadercache"
     "/home/${username}/.local/share/Steam/steamapps/temp"
+
+    "/home/${username}/.config/CurseForge/Cache"
+    "/home/${username}/.config/CurseForge/Code Cache"
+    "/home/${username}/.config/CurseForge/agent/FileCache"
   ];
 }

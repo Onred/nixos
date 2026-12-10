@@ -2,52 +2,104 @@
 
 let
   models = import ./models.nix;
-  whisperModel = pkgs.fetchurl models.whisper;
+  voxtype = pkgs.voxtype-onnx;
+
+  # Nixpkgs ships the launcher but omits its QML files.
+  voxtypeOsdQml = pkgs.runCommand "voxtype-osd-quickshell-qml" { } ''
+    mkdir -p "$out"
+    cp -r --no-preserve=mode ${voxtype.src}/quickshell/* "$out/"
+  '';
 
   dictationConfig = (pkgs.formats.toml { }).generate "voxtype.toml" {
-    hotkey.enabled = false;
-    audio.device = "default";
-    whisper = {
-      model = "${whisperModel}";
-      language = "auto";
-      threads = 4;
+    engine = "parakeet";
+
+    hotkey = {
+      enabled = true;
+      key = "RIGHTALT";
+      mode = "push_to_talk";
+    };
+
+    audio = {
+      device = "default";
+      max_duration_secs = 300;
+      feedback = {
+        enabled = true;
+        theme = "subtle";
+        volume = 0.2;
+      };
+    };
+
+    parakeet = {
+      model = "/home/${username}/.local/share/voxtype/models/${models.parakeet.directory}";
+      model_type = "tdt";
+      # Streaming forces toggle activation instead of hold-to-talk.
+      streaming = false;
       on_demand_loading = true;
     };
+
     output = {
       mode = "type";
       driver_order = [ "ydotool" "clipboard" ];
       fallback_to_clipboard = true;
     };
+
+    text.smart_auto_submit = true;
+
+    osd = {
+      enabled = true;
+      frontend = "quickshell";
+    };
   };
 in
 {
   programs.ydotool.enable = true;
+
   users.users.${username} = {
-    extraGroups = [ "ydotool" ];
+    # Keyboard input for hold/release detection; virtual keyboard for typing.
+    extraGroups = [
+      "ydotool"
+      "input"
+    ];
     packages = [
-      pkgs.voxtype
+      voxtype
       (pkgs.makeDesktopItem {
         name = "dictation";
         desktopName = "Dictation";
         comment = "Start or stop local voice dictation";
-        exec = "${pkgs.voxtype}/bin/voxtype record toggle";
+        exec = "${voxtype}/bin/voxtype record toggle";
         icon = "audio-input-microphone";
-        categories = [ "Utility" "Accessibility" ];
+        categories = [
+          "Utility"
+          "Accessibility"
+        ];
         terminal = false;
       })
     ];
   };
 
   systemd.user.services.voxtype = {
-    description = "Local Whisper dictation";
+    description = "Local Parakeet dictation";
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" "pipewire.service" ];
+    after = [
+      "graphical-session.target"
+      "pipewire.service"
+    ];
     unitConfig.ConditionUser = username;
-    path = [ pkgs.ydotool pkgs.wl-clipboard ];
-    environment.YDOTOOL_SOCKET = "/run/ydotoold/socket";
+    path = [
+      pkgs.ydotool
+      pkgs.wl-clipboard
+      voxtype
+      pkgs.quickshell
+    ];
+    environment = {
+      YDOTOOL_SOCKET = "/run/ydotoold/socket";
+      VOXTYPE_OSD_QML_PATH = "${voxtypeOsdQml}";
+      # The OSD child does not receive the daemon's --config argument.
+      VOXTYPE_OSD_FRONTEND = "quickshell";
+    };
     serviceConfig = {
-      ExecStart = "${pkgs.voxtype}/bin/voxtype --config ${dictationConfig}";
+      ExecStart = "${voxtype}/bin/voxtype --config ${dictationConfig}";
       Restart = "on-failure";
       RestartSec = "3s";
     };

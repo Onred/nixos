@@ -1,6 +1,8 @@
 {
   imports = [
     ./system.nix
+    ./boot.nix
+    ./eac-ogc
     ./disko.nix
     ./impermanence.nix
     ./hardware.nix
@@ -8,7 +10,6 @@
     ./packages.nix
     ./gaming.nix
     ./virtualisation.nix
-    ./gpu-passthrough.nix
     ./restic.nix
     ./local-ai
   ];

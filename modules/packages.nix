@@ -1,47 +1,59 @@
 {
   pkgs,
-  unstable,
+  inputs,
   username,
   ...
 }:
 
+let
+  codex = inputs.codex.packages.${pkgs.stdenv.hostPlatform.system}.default;
+in
 {
   programs.direnv.enable = true;
   programs.firefox.enable = true;
+  programs.localsend = {
+    enable = true;
+    openFirewall = true;
+  };
   programs.nix-ld.enable = true;
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
 
-  users.users.${username}.packages = [
-    pkgs.alacritty
-    pkgs.discord
-    pkgs.drawy
-    pkgs.libreoffice-qt6
-    pkgs.localsend
-    pkgs.pavucontrol
-    pkgs.vscode
-    pkgs.zed-editor
-    pkgs.btop
-    pkgs.fastfetch
-    pkgs.neovim
-    unstable.codex
+  users.users.${username}.packages = with pkgs; [
+    alacritty
+    chromium
+    discord
+    drawy
+    gearlever
+    libreoffice-qt6
+    pavucontrol
+    vscode
+    zed-editor
+    btop
+    fastfetch
+    neovim
+    codex
   ];
 
-  environment.systemPackages = [
-    pkgs.gh
-    pkgs.git
-    pkgs.jq
-    pkgs.nh
-    pkgs.pciutils
-    pkgs.sbctl
-    pkgs.tree
-    pkgs.usbutils
-    pkgs.vim
-    pkgs.wget
+  environment.systemPackages = with pkgs; [
+    gh
+    git
+    jq
+    nh
+    pciutils
+    sbctl
+    tree
+    usbutils
+    vim
+    wget
   ];
 
   fonts = {
-    packages = [
-      pkgs.nerd-fonts.jetbrains-mono
-      pkgs.inter
+    packages = with pkgs; [
+      nerd-fonts.jetbrains-mono
+      inter
     ];
     fontconfig.defaultFonts.sansSerif = [
       "Inter"

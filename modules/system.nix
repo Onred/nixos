@@ -8,6 +8,8 @@
 }:
 
 {
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
@@ -52,26 +54,16 @@
 
   services.printing.enable = true;
 
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
+
   environment.persistence."/persist".directories = [
     "/var/lib/AccountsService"
     "/var/lib/fwupd"
   ];
-
-  boot = {
-    kernelPackages = pkgs.linuxPackages_latest;
-    loader = {
-      efi.canTouchEfiVariables = true;
-      limine = {
-        enable = true;
-        secureBoot.enable = true;
-        resolution = lib.mkDefault "2560x1440";
-        style = {
-          graphicalTerminal.background = lib.mkDefault "ff000000";
-          wallpapers = lib.mkOverride 900 [ ../wallpapers/limine.png ];
-        };
-      };
-    };
-  };
 
   system.stateVersion = "26.11";
 }

@@ -70,7 +70,11 @@
       requiredBy = [ "sysroot.mount" ];
       before = [ "sysroot.mount" ];
       requires = [ deviceUnit ];
-      after = [ deviceUnit ];
+      after = [
+        deviceUnit
+        "local-fs-pre.target"
+        "systemd-hibernate-resume.service"
+      ];
       unitConfig.DefaultDependencies = false;
       serviceConfig = {
         Type = "oneshot";
