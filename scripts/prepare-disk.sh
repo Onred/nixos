@@ -18,8 +18,8 @@ read -r -p "Type ERASE to wipe $disk: " answer
 [[ $answer == ERASE ]] || exit 1
 
 sgdisk --clear \
-  --new=1:0:+2G --typecode=1:ef00 --change-name=1:nixos-boot \
-  --new=2:0:0 --typecode=2:8309 --change-name=2:nixos-crypt "$disk"
+  --new=1:0:+2G --typecode=1:ef00 --change-name=1:ESP \
+  --new=2:0:0 --typecode=2:8309 --change-name=2:cryptroot "$disk"
 udevadm settle
 
 mkfs.fat -F 32 "${disk}-part1"

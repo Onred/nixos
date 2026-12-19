@@ -12,7 +12,7 @@ let
   };
 in
 {
-  boot.initrd.luks.devices.cryptroot.device = "/dev/disk/by-partlabel/nixos-crypt";
+  boot.initrd.luks.devices.cryptroot.device = "/dev/disk/by-partlabel/cryptroot";
 
   fileSystems = {
     "/" = subvolume "root";
@@ -22,7 +22,7 @@ in
     "/swap" = subvolume "swap";
 
     "/boot" = {
-      device = "/dev/disk/by-partlabel/nixos-boot";
+      device = "/dev/disk/by-partlabel/ESP";
       fsType = "vfat";
       options = [ "umask=0077" ];
     };
