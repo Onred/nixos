@@ -40,13 +40,4 @@
 
   programs.kdeconnect.enable = true;
   environment.systemPackages = [ pkgs.kdePackages.plasma-vault ];
-
-  environment.persistence."/persist".directories = [
-    {
-      directory = "/var/lib/plasmalogin";
-      user = "plasmalogin";
-      group = "plasmalogin";
-      mode = "0750";
-    }
-  ];
 }

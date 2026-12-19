@@ -69,11 +69,4 @@ in
 
     qemu-libvirtd.extraGroups = [ "kvm" ];
   };
-
-  environment.persistence."/persist".directories = [
-    {
-      directory = "/var/lib/vfio";
-      mode = "0755";
-    }
-  ];
 }

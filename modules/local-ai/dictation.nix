@@ -4,6 +4,16 @@ let
   models = import ./models.nix;
   voxtype = pkgs.voxtype-onnx;
 
+  parakeet = pkgs.linkFarm models.parakeet.directory (
+    pkgs.lib.mapAttrsToList (name: sha256: {
+      inherit name;
+      path = pkgs.fetchurl {
+        inherit sha256;
+        url = "${models.parakeet.baseUrl}/${name}";
+      };
+    }) models.parakeet.hashes
+  );
+
   # Nixpkgs ships the launcher but omits its QML files.
   voxtypeOsdQml = pkgs.runCommand "voxtype-osd-quickshell-qml" { } ''
     mkdir -p "$out"
@@ -30,7 +40,7 @@ let
     };
 
     parakeet = {
-      model = "/home/${username}/.local/share/voxtype/models/${models.parakeet.directory}";
+      model = "${parakeet}";
       model_type = "tdt";
       # Streaming forces toggle activation instead of hold-to-talk.
       streaming = false;

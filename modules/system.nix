@@ -1,7 +1,6 @@
 {
   fullName,
   hostName,
-  lib,
   pkgs,
   username,
   ...
@@ -32,12 +31,10 @@
   i18n.defaultLocale = "en_US.UTF-8";
 
   users = {
-    mutableUsers = false;
-    users.root.hashedPasswordFile = "/persist/secrets/root-password-hash";
+    mutableUsers = true;
     users.${username} = {
       isNormalUser = true;
       description = fullName;
-      hashedPasswordFile = lib.mkDefault "/persist/secrets/${username}-password-hash";
       extraGroups = [
         "networkmanager"
         "wheel"
@@ -61,10 +58,15 @@
     options = "--delete-older-than 30d";
   };
 
-  environment.persistence."/persist".directories = [
-    "/var/lib/AccountsService"
-    "/var/lib/fwupd"
-  ];
+  services.journald.settings.Journal = {
+    SystemMaxUse = "4G";
+    MaxRetentionSec = "30day";
+  };
+
+  systemd.coredump.settings.Coredump = {
+    MaxUse = "4G";
+    KeepFree = "1G";
+  };
 
   system.stateVersion = "26.11";
 }

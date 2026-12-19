@@ -57,15 +57,9 @@ in
 
   systemd.tmpfiles.rules = [ "d /var/lib/strata 0750 root root -" ];
 
-  environment.persistence."/persist".directories = [
+  services.restic.backups.desktop.exclude = [
     "/var/lib/strata"
     "/var/lib/docker"
     "/var/lib/containerd"
-  ];
-
-  services.restic.backups.desktop.exclude = [
-    "/persist/var/lib/strata"
-    "/persist/var/lib/docker"
-    "/persist/var/lib/containerd"
   ];
 }

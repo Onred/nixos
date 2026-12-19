@@ -17,7 +17,6 @@ in
   fileSystems = {
     "/" = subvolume "root";
     "/nix" = subvolume "nix";
-    "/persist" = subvolume "persist";
     "/home" = subvolume "home";
     "/swap" = subvolume "swap";
 

@@ -2,9 +2,7 @@
   imports = [
     ./system.nix
     ./boot.nix
-    ./eac-ogc
     ./filesystems.nix
-    ./impermanence.nix
     ./hardware.nix
     ./kde-plasma.nix
     ./packages.nix

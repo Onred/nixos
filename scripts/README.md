@@ -1,7 +1,7 @@
 # Fresh NixOS install
 
-Boot the NixOS installer in UEFI mode. Run these commands as root from the
-flake checkout. Have a copy of the existing `sbctl` keys available separately.
+Boot the NixOS installer in UEFI mode with Secure Boot off. Run the install
+steps as root from the flake checkout.
 
 ## Prepare the disk
 
@@ -11,8 +11,7 @@ whole disk after confirmation and leaves the new filesystems mounted at `/mnt`.
 
 ```sh
 lsblk -o NAME,SIZE,MODEL,SERIAL,FSTYPE,LABEL
-ls -l /dev/disk/by-id/
-nix --extra-experimental-features 'nix-command flakes' run .#prepare-disk -- /dev/disk/by-id/REPLACE_ME
+./scripts/prepare-disk.sh /dev/nvme0n1  # Replace with the verified whole disk.
 ```
 
 Use a LUKS passphrase you can enter in the initrd. If a later step fails,
@@ -21,30 +20,24 @@ would erase the installation.
 
 ## Install
 
-Restore the previously enrolled `sbctl` directory to
-`/mnt/persist/var/lib/sbctl` first. The GRUB install hook needs access to
-the keys before the first boot establishes the persistence mounts.
+Run the installer interactively and set root’s password when prompted.
+Then set the desktop account password before rebooting.
 
 ```sh
-mount --mkdir --bind /mnt/persist/var/lib/sbctl /mnt/var/lib/sbctl
-env -u TMPDIR nixos-install --flake .#nixos --no-root-password
+env -u TMPDIR nixos-install --flake .#nixos
+nixos-enter --root /mnt -c "passwd onred"
 ```
 
-The installer builds into the target store at `/mnt/nix` and defaults to
-temporary space under `/mnt` when `TMPDIR` is unset.
+After installation, use `passwd` for your own account or `sudo passwd root`
+for root. Password changes survive reboots.
 
-## Set passwords before rebooting
+Verify the firmware entry before rebooting. With no sbctl keys, GRUB and
+kernels are unsigned. Keep Secure Boot off until you restore the enrolled
+keys to /var/lib/sbctl and rebuild the bootloader.
 
-Root resets on boot and NixOS manages both accounts. Store the hashes on
-the encrypted persistent volume. Skip the second prompt if you restored
-`onred-password-hash` from backup.
+## Local AI
 
-```sh
-install -d -m 0700 /mnt/persist/secrets
-(umask 077 && mkpasswd -m yescrypt > /mnt/persist/secrets/root-password-hash)
-(umask 077 && mkpasswd -m yescrypt > /mnt/persist/secrets/onred-password-hash)
-```
-
-Before reboot, follow the [shim and firmware entry instructions](../modules/eac-ogc/README.md#first-boot).
-From the installer use `/mnt/boot` for the ESP. A new partition table gives
-the ESP a new partition GUID, so verify the firmware entry even on the same drive.
+Voxtype's Parakeet files download during the Nix build. Strata fetches
+its container and Qwen weights on first use. Allow time and disk space
+for that download. Listing models at http://127.0.0.1:8082/v1/models
+only checks the proxy.

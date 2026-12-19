@@ -9,13 +9,16 @@
 
     paths = [
       "/home/${username}"
-      "/persist"
+      "/etc/machine-id"
+      "/etc/NetworkManager/system-connections"
+      "/var/lib"
+      "/var/log"
     ];
 
     exclude = [
       "/home/${username}/.cache"
       "/home/${username}/.local/share/Trash"
-      "/persist/var/lib/restic/password"
+      "/var/lib/restic/password"
     ];
 
     pruneOpts = [
@@ -36,11 +39,4 @@
     ConditionPathExists = "/var/lib/restic/password";
     RequiresMountsFor = "/mnt/data";
   };
-
-  environment.persistence."/persist".files = [
-    {
-      file = "/var/lib/restic/password";
-      parentDirectory.mode = "0700";
-    }
-  ];
 }

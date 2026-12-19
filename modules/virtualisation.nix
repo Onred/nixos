@@ -122,12 +122,4 @@ in
     ];
   };
   users.users.qemu-libvirtd.extraGroups = [ "kvm" ];
-
-  environment.persistence."/persist".directories = [
-    "/var/lib/libvirt"
-    {
-      directory = "/var/lib/swtpm-localca";
-      mode = "0700";
-    }
-  ];
 }
