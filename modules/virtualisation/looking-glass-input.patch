@@ -1,0 +1,68 @@
+--- a/client/transports/LGMP/input.c
++++ b/client/transports/LGMP/input.c
+@@ -40,5 +40,6 @@
+ #include <string.h>
+
+-#define INPUT_PENDING_LENGTH                128
++// Preserve space for bursts now that most reports wait locally.
++#define INPUT_PENDING_LENGTH                256
+ #define INPUT_MOTION_COALESCE_THRESHOLD     (INPUT_PENDING_LENGTH / 2)
+ #define INPUT_PENDING_RESERVED              (INPUT_PENDING_LENGTH / 2)
+@@ -436,6 +437,8 @@
+
+   LGMPStreamBuffer buffer = { 0 };
+-  LGMP_STATUS status = lgmpClientStreamWriteAcquire(
+-    input->stream, &buffer);
++  // B8-rc1 treats eight interrupted cursor reads as corruption. Leave
++  // fewer reports in flight and let the existing pending queue retry.
++  LGMP_STATUS status = lgmpClientStreamWriteAcquireLimited(
++    input->stream, &buffer, 7U);
+   if (status == LGMP_OK)
+   {
+--- a/repos/LGMP/lgmp/include/lgmp/stream.h
++++ b/repos/LGMP/lgmp/include/lgmp/stream.h
+@@ -200,4 +200,6 @@
+ LGMP_STATUS lgmpClientStreamWriteAcquire(PLGMPClientStream stream,
+     LGMPStreamBuffer * buffer);
++LGMP_STATUS lgmpClientStreamWriteAcquireLimited(PLGMPClientStream stream,
++    LGMPStreamBuffer * buffer, uint32_t limit);
+ LGMP_STATUS lgmpClientStreamWriteCommit(PLGMPClientStream stream,
+     const LGMPStreamBuffer * buffer, uint32_t usedLength);
+--- a/repos/LGMP/lgmp/src/stream.c
++++ b/repos/LGMP/lgmp/src/stream.c
+@@ -443,5 +443,5 @@
+
+ static LGMP_STATUS writeAcquire(struct LGMPStreamLocal * local,
+-    LGMPStreamBuffer * buffer)
++    LGMPStreamBuffer * buffer, uint32_t limit)
+ {
+   if (!buffer || !localCanWrite(local))
+@@ -476,5 +476,5 @@
+     return LGMP_ERR_CORRUPTED;
+   }
+-  if (used == local->descriptor.slotCount)
++  if (used == local->descriptor.slotCount || used >= limit)
+   {
+     endOperation(local, true);
+@@ -953,5 +953,5 @@
+ {
+   assert(stream);
+-  return writeAcquire(&stream->local, buffer);
++  return writeAcquire(&stream->local, buffer, UINT32_MAX);
+ }
+
+@@ -1125,6 +1125,13 @@
+ {
+   assert(stream);
+-  return writeAcquire(&stream->local, buffer);
++  return writeAcquire(&stream->local, buffer, UINT32_MAX);
++}
++
++LGMP_STATUS lgmpClientStreamWriteAcquireLimited(PLGMPClientStream stream,
++    LGMPStreamBuffer * buffer, uint32_t limit)
++{
++  assert(stream);
++  return writeAcquire(&stream->local, buffer, limit);
+ }
+
+ LGMP_STATUS lgmpClientStreamWriteCommit(PLGMPClientStream stream,

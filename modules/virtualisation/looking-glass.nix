@@ -6,6 +6,9 @@
   ...
 }:
 
+let
+  client = pkgs.callPackage "${inputs.looking-glass}/pkgs/by-name/lo/looking-glass-client/package.nix" { };
+in
 {
   boot.kernelModules = [ "kvmfr" ];
   boot.extraModulePackages = [ config.boot.kernelPackages.kvmfr ];
@@ -24,7 +27,19 @@
     ]
   '';
   users.users.qemu-libvirtd.extraGroups = [ "kvm" ];
+
+  # The work VM exposes its SPICE fallback on localhost:5901.
+  environment.etc."looking-glass-client.ini".text = ''
+    [spice]
+    port=5901
+  '';
+
   users.users.${username}.packages = [
-    (pkgs.callPackage "${inputs.looking-glass}/pkgs/by-name/lo/looking-glass-client/package.nix" { })
+    (client.overrideAttrs (old: {
+      # The package builds in client/, but the input fix also touches repos/LGMP.
+      postPatch = (old.postPatch or "") + ''
+        patch -d .. -p1 < ${./looking-glass-input.patch}
+      '';
+    }))
   ];
 }
