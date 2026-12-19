@@ -33,6 +33,7 @@
 
   users = {
     mutableUsers = false;
+    users.root.hashedPasswordFile = "/persist/secrets/root-password-hash";
     users.${username} = {
       isNormalUser = true;
       description = fullName;

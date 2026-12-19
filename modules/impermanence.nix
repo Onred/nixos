@@ -62,7 +62,7 @@
 
   boot.initrd.systemd.services.reset-root =
     let
-      device = "/dev/disk/by-label/nixos";
+      device = config.fileSystems."/".device;
       deviceUnit = "${utils.escapeSystemdPath device}.device";
     in
     {
@@ -89,7 +89,7 @@
 
       script = ''
         mkdir -p /btrfs_tmp
-        mount -o subvol=/ ${device} /btrfs_tmp
+        mount -o subvol=/,compress=zstd:1,noatime ${device} /btrfs_tmp
         trap 'mountpoint -q /btrfs_tmp && umount /btrfs_tmp' EXIT
 
         old_roots=/btrfs_tmp/old_roots

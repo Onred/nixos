@@ -3,7 +3,7 @@
     ./system.nix
     ./boot.nix
     ./eac-ogc
-    ./disko.nix
+    ./filesystems.nix
     ./impermanence.nix
     ./hardware.nix
     ./kde-plasma.nix

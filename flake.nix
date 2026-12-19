@@ -9,11 +9,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    disko = {
-      url = "github:nix-community/disko/latest";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     impermanence = {
       url = "github:nix-community/impermanence";
       inputs.nixpkgs.follows = ""; # Remove unneeded dev dependency
@@ -22,6 +17,24 @@
   };
 
   outputs = inputs: {
+    packages.x86_64-linux.prepare-disk =
+      let
+        pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
+      in
+      pkgs.writeShellApplication {
+        name = "prepare-disk";
+        runtimeInputs = with pkgs; [
+          btrfs-progs
+          coreutils
+          cryptsetup
+          dosfstools
+          gptfdisk
+          systemd
+          util-linux
+        ];
+        text = builtins.readFile ./scripts/prepare-disk.sh;
+      };
+
     nixosConfigurations.nixos = inputs.nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
 

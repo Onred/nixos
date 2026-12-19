@@ -127,7 +127,7 @@ let
         done
         mv "$modroot" "$out/lib/modules/"
         depmod -b "$out" ${release}
-        for module in nvme xhci_pci ahci usb_storage usbhid sd_mod btrfs vfat; do
+        for module in nvme xhci_pci ahci usb_storage usbhid sd_mod dm_crypt btrfs vfat; do
           modprobe --show-depends --dirname "$out" --set-version ${release} "$module" >/dev/null
         done
       ''
