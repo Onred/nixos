@@ -1,33 +1,11 @@
-{ ... }:
-
 {
-  networking.networkmanager.settings.connection."ethernet.wake-on-lan" = "magic";
-
-  services.xserver.videoDrivers = [
-    "amdgpu"
-    "nvidia"
-  ];
-
-  hardware.nvidia = {
-    open = true;
-    nvidiaSettings = false;
-    branch = "latest";
-    modesetting.enable = true;
-    moduleParams.nvidia.NVreg_TemporaryFilePath = "/var/tmp";
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
   };
-
-  fileSystems."/mnt/data" = {
-    device = "/dev/disk/by-label/data";
-    fsType = "ext4";
-    options = [
-      "nofail"
-      "x-systemd.automount"
-      "x-systemd.device-timeout=3s"
-    ];
-  };
-
-  services.btrfs.autoScrub.enable = true;
-  services.smartd.enable = true;
 
   services.pipewire.extraConfig.pipewire."50-evo4-stereo-sink" = {
     "context.modules" = [

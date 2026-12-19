@@ -22,15 +22,4 @@
       protonplus
     ];
   };
-
-  services.restic.backups.desktop.exclude = [
-    "/home/${username}/.local/share/Steam/steamapps/common"
-    "/home/${username}/.local/share/Steam/steamapps/downloading"
-    "/home/${username}/.local/share/Steam/steamapps/shadercache"
-    "/home/${username}/.local/share/Steam/steamapps/temp"
-
-    "/home/${username}/.config/CurseForge/Cache"
-    "/home/${username}/.config/CurseForge/Code Cache"
-    "/home/${username}/.config/CurseForge/agent/FileCache"
-  ];
 }

@@ -25,7 +25,20 @@ in
       fsType = "vfat";
       options = [ "umask=0077" ];
     };
+
+    "/mnt/data" = {
+      device = "/dev/disk/by-label/data";
+      fsType = "ext4";
+      options = [
+        "nofail"
+        "x-systemd.automount"
+        "x-systemd.device-timeout=3s"
+      ];
+    };
   };
 
   swapDevices = [ { device = "/swap/swapfile"; } ];
+
+  services.btrfs.autoScrub.enable = true;
+  services.smartd.enable = true;
 }

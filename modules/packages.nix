@@ -30,7 +30,6 @@ in
     libreoffice-qt6
     pavucontrol
     vscode
-    zed-editor
     btop
     fastfetch
     neovim
@@ -43,7 +42,6 @@ in
     jq
     nh
     pciutils
-    sbctl
     tree
     usbutils
     vim

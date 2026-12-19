@@ -1,8 +1,8 @@
-{ pkgs, username, ... }:
+{ config, pkgs, username, ... }:
 
 let
   models = import ./models.nix;
-  versions = (builtins.fromJSON (builtins.readFile ./versions.lock.json)).data;
+  home = config.users.users.${username}.home;
 in
 {
   users.users.${username}.packages = [
@@ -42,11 +42,11 @@ in
       command = [
         "${pkgs.nodejs}/bin/npx"
         "--yes"
-        "@brave/brave-search-mcp-server@${versions.brave.version}"
+        "@brave/brave-search-mcp-server@latest"
         "--transport"
         "stdio"
       ];
-      environment.BRAVE_API_KEY_FILE = "/home/${username}/.config/opencode/brave-api-key";
+      environment.BRAVE_API_KEY_FILE = "${home}/.config/opencode/brave-api-key";
       timeout = 120000;
       enabled = true;
     };

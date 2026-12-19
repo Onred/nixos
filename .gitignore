@@ -3,5 +3,3 @@
 __pycache__/
 *.pyc
 .ruff_cache/
-/modules/local-ai/candidates.json
-/modules/local-ai/versions.lock.json~

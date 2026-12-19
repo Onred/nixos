@@ -2,11 +2,27 @@
 
 let
   models = import ./models.nix;
-  versions = (builtins.fromJSON (builtins.readFile ./versions.lock.json)).data;
+  image = "ghcr.io/niko1221/strata:latest-cuda13";
 in
 {
-  virtualisation.docker.enable = true;
+  virtualisation.docker = {
+    enable = true;
+    enableOnBoot = false;
+  };
   hardware.nvidia-container-toolkit.enable = true;
+
+  systemd.services.strata-update = {
+    description = "Refresh the Strata image for the next model launch";
+    startAt = "daily";
+    requires = [ "docker.socket" ];
+    after = [ "docker.socket" "network-online.target" ];
+    wants = [ "network-online.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.docker}/bin/docker pull ${image}";
+    };
+  };
+  systemd.timers.strata-update.timerConfig.Persistent = true;
 
   services.llama-swap = {
     enable = true;
@@ -38,7 +54,7 @@ in
           --env TUNE=skip
           --env API_KEY=strata-local-only
           --env 'STRATA_SET=vram-reserve-mib=2048 resident-experts=true'
-          ghcr.io/niko1221/strata@${versions.strata.version}
+          ${image}
         '';
         cmdStop = "${pkgs.docker}/bin/docker stop --time 120 strata-qwen";
       };
@@ -46,8 +62,8 @@ in
   };
 
   systemd.services.llama-swap = {
-    requires = [ "docker.service" ];
-    after = [ "docker.service" ];
+    requires = [ "docker.socket" ];
+    after = [ "docker.socket" ];
     serviceConfig = {
       SupplementaryGroups = [ "docker" ];
       PrivateUsers = lib.mkForce false;
@@ -56,10 +72,4 @@ in
   };
 
   systemd.tmpfiles.rules = [ "d /var/lib/strata 0750 root root -" ];
-
-  services.restic.backups.desktop.exclude = [
-    "/var/lib/strata"
-    "/var/lib/docker"
-    "/var/lib/containerd"
-  ];
 }

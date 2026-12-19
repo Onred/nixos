@@ -4,6 +4,12 @@
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-26.11";
 
+    # Nixpkgs PR #589479, until our channel ships Looking Glass B8.
+    looking-glass = {
+      url = "github:NixOS/nixpkgs/a304a0e1d9d7359fa40f96618691d1e2774b0ca3";
+      flake = false;
+    };
+
     codex = {
       url = "github:sadjow/codex-cli-nix";
       inputs.nixpkgs.follows = "nixpkgs";
