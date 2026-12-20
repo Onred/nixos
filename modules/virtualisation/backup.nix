@@ -14,9 +14,12 @@ in
     environment = {
       RESTIC_REPOSITORY = desktop.repository;
       RESTIC_PASSWORD_FILE = desktop.passwordFile;
+      RESTIC_CACHE_DIR = "/var/cache/restic-work";
     };
     serviceConfig = {
       Type = "oneshot";
+      CacheDirectory = "restic-work";
+      CacheDirectoryMode = "0700";
       BindReadOnlyPaths = "${copy}:/run/work-backup";
       ExecStart = "${desktop.package}/bin/restic backup --tag work --retry-lock 10m /run/work-backup";
       ExecStartPost = "${pkgs.coreutils}/bin/rm -rf -- ${copy}";

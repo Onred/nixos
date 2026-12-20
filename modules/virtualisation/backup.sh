@@ -11,6 +11,6 @@ uuid=$(xmllint --nonet --xpath 'string(/domain/uuid)' qemu/work.xml)
 copy=$(mktemp -d /var/lib/work-backup.XXXXXXXX)
 trap 'rm -rf -- "$copy"' EXIT
 cp -a --parents --reflink=always images/work.qcow2 "$copy"
-cp -a --parents qemu/work.xml qemu/nvram/work_VARS.qcow2 "swtpm/$uuid" "$copy"
+cp -a --parents qemu/work.xml qemu/nvram/work_VARS.fd "swtpm/$uuid" "$copy"
 trap - EXIT
 systemctl start --no-block "work-backup@${copy##*.}.service"
