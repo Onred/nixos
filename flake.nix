@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-26.11";
+    unstable.url = "nixpkgs/nixos-unstable";
 
     # Nixpkgs PR #589479, until our channel ships Looking Glass B8.
     looking-glass = {

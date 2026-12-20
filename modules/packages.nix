@@ -6,6 +6,7 @@
 }:
 
 let
+  unstable = inputs.unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   codex = inputs.codex.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
@@ -23,6 +24,7 @@ in
 
   users.users.${username}.packages = with pkgs; [
     alacritty
+    unstable.bitwarden-desktop
     chromium
     discord
     drawy
