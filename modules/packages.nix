@@ -44,6 +44,7 @@ in
     jq
     nh
     pciutils
+    sbctl
     tree
     usbutils
     vim

@@ -5,6 +5,11 @@
     nixpkgs.url = "nixpkgs/nixos-26.11";
     unstable.url = "nixpkgs/nixos-unstable";
 
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Nixpkgs PR #589479, until our channel ships Looking Glass B8.
     looking-glass = {
       url = "github:NixOS/nixpkgs/a304a0e1d9d7359fa40f96618691d1e2774b0ca3";
@@ -28,7 +33,10 @@
         hostName = "nixos";
       };
 
-      modules = [ ./configuration.nix ];
+      modules = [
+        inputs.lanzaboote.nixosModules.lanzaboote
+        ./configuration.nix
+      ];
     };
   };
 }

@@ -12,7 +12,10 @@ let
   };
 in
 {
-  boot.initrd.luks.devices.cryptroot.device = "/dev/disk/by-partlabel/cryptroot";
+  boot.initrd.luks.devices.cryptroot = {
+    device = "/dev/disk/by-partlabel/cryptroot";
+    crypttabExtraOpts = [ "tpm2-device=auto" ];
+  };
 
   fileSystems = {
     "/" = subvolume "root";

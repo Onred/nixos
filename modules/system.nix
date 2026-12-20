@@ -1,6 +1,7 @@
 {
   fullName,
   hostName,
+  lib,
   pkgs,
   username,
   ...
@@ -9,12 +10,19 @@
 {
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.loader = {
-    systemd-boot = {
-      enable = true;
-      configurationLimit = 6;
-    };
+    systemd-boot.enable = lib.mkForce false;
     timeout = 8;
     efi.canTouchEfiVariables = true;
+  };
+
+  boot.lanzaboote = {
+    enable = true;
+    pkiBundle = "/var/lib/sbctl";
+    configurationLimit = 4; # Maximum supported by Lanzaboote with measured boot.
+    measuredBoot = {
+      enable = true;
+      pcrs = [ 0 4 7 ];
+    };
   };
 
   nix.settings.experimental-features = [
