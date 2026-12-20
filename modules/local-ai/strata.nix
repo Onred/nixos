@@ -9,6 +9,9 @@ in
     enable = true;
     enableOnBoot = false;
   };
+  # Let Docker own its bridge address across NetworkManager reconnects.
+  networking.networkmanager.unmanaged = [ "interface-name:docker0" ];
+
   hardware.nvidia-container-toolkit.enable = true;
 
   systemd.services.strata-update = {
@@ -19,6 +22,8 @@ in
     wants = [ "network-online.target" ];
     serviceConfig = {
       Type = "oneshot";
+      # A missed daily run can start before networking returns from suspend.
+      ExecStartPre = "${pkgs.networkmanager}/bin/nm-online -q --timeout=60";
       ExecStart = "${pkgs.docker}/bin/docker pull ${image}";
     };
   };
