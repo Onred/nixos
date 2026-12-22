@@ -11,6 +11,7 @@ let
 in
 {
   programs.direnv.enable = true;
+  programs.chromium.enable = true;
   programs.firefox.enable = true;
   programs.localsend = {
     enable = true;
