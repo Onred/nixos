@@ -37,8 +37,6 @@
       enable = true;
       # NetworkManager reads the global default as a bitmask. 64 enables magic packets.
       settings.connection."ethernet.wake-on-lan" = 64;
-      # Supports the imperatively imported OpenVPN connection; no declarative VPN config here.
-      plugins = [ pkgs.networkmanager-openvpn ];
     };
   };
 
