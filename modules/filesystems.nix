@@ -40,6 +40,10 @@ in
     };
   };
 
+  zramSwap = {
+    enable = true;
+    memoryMax = 16 * 1024 * 1024 * 1024; # 16 GiB
+  };
   swapDevices = [ { device = "/swap/swapfile"; } ];
 
   services.btrfs.autoScrub.enable = true;
