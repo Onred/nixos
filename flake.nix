@@ -2,70 +2,41 @@
   description = "Onred's NixOS configuration";
 
   inputs = {
-    # Return the main input to nixos-26.11 after its package freeze.
-    nixpkgs.url = "nixpkgs/nixos-unstable";
-    nixpkgs-unstable.url = "nixpkgs/nixos-unstable";
+    nixpkgs.url = "nixpkgs/nixos-26.11";
+    unstable.url = "nixpkgs/nixos-unstable";
 
-    nixos-update-checker = {
-      url = "github:Onred/nixos-update-checker";
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    disko = {
-      url = "github:nix-community/disko/latest";
-      inputs.nixpkgs.follows = "nixpkgs";
+    # Nixpkgs PR #589479, until our channel ships Looking Glass B8.
+    looking-glass = {
+      url = "github:NixOS/nixpkgs/a304a0e1d9d7359fa40f96618691d1e2774b0ca3";
+      flake = false;
     };
 
-    impermanence = {
-      url = "github:nix-community/impermanence";
-      inputs.nixpkgs.follows = ""; # Remove unneeded dev dependency
-      inputs.home-manager.follows = ""; # Remove unneeded dev dependency
+    codex = {
+      url = "github:sadjow/codex-cli-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs =
-    inputs@{
-      self,
-      nixpkgs,
-      nixpkgs-unstable,
-      disko,
-      ...
-    }:
-    let
-      # Local system settings
+  outputs = inputs: {
+    nixosConfigurations.nixos = inputs.nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
-      hostName = "nixos";
-      username = "onred";
-      fullName = "Onred";
 
-      pkgs = import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-      };
-      unstable = import nixpkgs-unstable {
-        inherit system;
-        config.allowUnfree = true;
-      };
-      installer = import ./lib/installer.nix {
-        inherit hostName pkgs username;
-        configSource = self;
-        diskoPackage = disko.packages.${system}.disko;
-      };
-    in
-    {
-      apps.${system}.install = {
-        type = "app";
-        program = "${installer}/bin/install-nixos";
-        meta.description = "Install this NixOS configuration onto an explicitly selected disk";
+      specialArgs = {
+        inherit inputs;
+        username = "onred";
+        fullName = "Onred";
+        hostName = "nixos";
       };
 
-      nixosConfigurations.${hostName} = nixpkgs.lib.nixosSystem {
-        inherit system;
-        specialArgs = {
-          inherit inputs unstable;
-          inherit fullName hostName username;
-        };
-        modules = [ ./configuration.nix ];
-      };
+      modules = [
+        inputs.lanzaboote.nixosModules.lanzaboote
+        ./configuration.nix
+      ];
     };
+  };
 }

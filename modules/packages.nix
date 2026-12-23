@@ -1,39 +1,42 @@
 {
   pkgs,
-  unstable,
+  inputs,
   username,
   ...
 }:
 
+let
+  unstable = inputs.unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  codex = inputs.codex.packages.${pkgs.stdenv.hostPlatform.system}.default;
+in
 {
   programs.direnv.enable = true;
+  programs.chromium.enable = true;
   programs.firefox.enable = true;
+  programs.localsend = {
+    enable = true;
+    openFirewall = true;
+  };
   programs.nix-ld.enable = true;
-
-  fonts.packages = with pkgs; [
-    nerd-fonts.jetbrains-mono
-    inter
-  ];
-
-  fonts.fontconfig.defaultFonts.sansSerif = [
-    "Inter"
-    "Noto Sans"
-  ];
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
 
   users.users.${username}.packages = with pkgs; [
-    # Desktop
     alacritty
+    unstable.bitwarden-desktop
+    chromium
     discord
     drawy
+    gearlever
     libreoffice-qt6
-    localsend
     pavucontrol
     vscode
-    zed-editor
     btop
     fastfetch
     neovim
-    unstable.codex
+    codex
   ];
 
   environment.systemPackages = with pkgs; [
@@ -48,4 +51,15 @@
     vim
     wget
   ];
+
+  fonts = {
+    packages = with pkgs; [
+      nerd-fonts.jetbrains-mono
+      inter
+    ];
+    fontconfig.defaultFonts.sansSerif = [
+      "Inter"
+      "Noto Sans"
+    ];
+  };
 }

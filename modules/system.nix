@@ -8,60 +8,78 @@
 }:
 
 {
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.loader = {
+    systemd-boot.enable = lib.mkForce false;
+    timeout = 8;
+    efi.canTouchEfiVariables = true;
+  };
+
+  boot.lanzaboote = {
+    enable = true;
+    pkiBundle = "/var/lib/sbctl";
+    configurationLimit = 4; # Maximum supported by Lanzaboote with measured boot.
+    measuredBoot = {
+      enable = true;
+      pcrs = [ 0 4 7 ];
+    };
+  };
+
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
   ];
   nixpkgs.config.allowUnfree = true;
 
-  networking.hostName = hostName;
-  networking.networkmanager.enable = true;
-  networking.networkmanager.plugins = [ pkgs.networkmanager-openvpn ];
+  networking = {
+    hostName = hostName;
+    networkmanager = {
+      enable = true;
+      # NetworkManager reads the global default as a bitmask. 64 enables magic packets.
+      settings.connection."ethernet.wake-on-lan" = 64;
+    };
+  };
 
   hardware.bluetooth.enable = true;
   hardware.graphics.enable = true;
+  services.xserver.videoDrivers = [ "nvidia" ];
+  hardware.nvidia = {
+    open = true;
+    nvidiaSettings = false;
+    branch = "latest";
+    moduleParams.nvidia.NVreg_TemporaryFilePath = "/var/tmp";
+  };
 
   time.timeZone = "Asia/Tokyo";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  users.mutableUsers = false;
-  users.users.${username} = {
-    isNormalUser = true;
-    description = fullName;
-    hashedPasswordFile = lib.mkDefault "/persist/secrets/${username}-password-hash";
-    extraGroups = [
-      "networkmanager"
-      "wheel"
-    ];
-  };
-
-  security.rtkit.enable = true;
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-  };
-
-  services.printing.enable = true;
-
-  environment.persistence."/persist".directories = [
-    "/var/lib/AccountsService"
-    "/var/lib/fwupd"
-  ];
-
-  boot.kernelPackages = pkgs.linuxPackages_latest;
-
-  boot.loader.limine = {
-    enable = true;
-    secureBoot.enable = true;
-    resolution = lib.mkDefault "2560x1440";
-    style = {
-      graphicalTerminal.background = lib.mkDefault "ff000000";
-      wallpapers = lib.mkOverride 900 [ ../wallpapers/limine.png ];
+  users = {
+    mutableUsers = true;
+    users.${username} = {
+      isNormalUser = true;
+      description = fullName;
+      extraGroups = [
+        "networkmanager"
+        "wheel"
+      ];
     };
   };
 
-  boot.loader.efi.canTouchEfiVariables = true;
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+
+  services.journald.settings.Journal = {
+    SystemMaxUse = "4G";
+    MaxRetentionSec = "30day";
+  };
+
+  systemd.coredump.settings.Coredump = {
+    MaxUse = "4G";
+    KeepFree = "1G";
+  };
+
   system.stateVersion = "26.11";
 }
