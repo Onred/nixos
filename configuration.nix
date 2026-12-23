@@ -6,7 +6,7 @@
     ./modules/audio.nix
     ./modules/kde-plasma.nix
     ./modules/packages.nix
-    ./modules/gaming.nix
+    ./modules/gaming
     ./modules/virtualisation
     ./modules/restic.nix
     ./modules/local-ai

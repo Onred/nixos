@@ -1,13 +1,11 @@
 { pkgs, username, ... }:
 
 let
-  gameShell = pkgs.replaceVarsWith {
-    src = ./steam-game-shell.sh;
-    isExecutable = true;
-    replacements = {
-      inherit (pkgs) bash gamemode coreutils power-profiles-daemon;
-    };
-  };
+  gameShell = pkgs.writeShellScript "steam-game-shell" ''
+    # Steam cannot use the privileged gamemoded wrapper.
+    gamemoded=${pkgs.gamemode}/bin/gamemoded
+    ${builtins.readFile ./gamemode.sh}
+  '';
 in
 {
   boot.kernelModules = [ "ntsync" ];
@@ -27,7 +25,8 @@ in
   programs.gamescope.enable = true;
   programs.gamemode = {
     enable = true;
-    settings.custom.end = "${gameShell} --restore-power";
+    # Release a brief profile hold to restore Plasma's AMD P-State preference.
+    settings.custom.end = "${pkgs.power-profiles-daemon}/bin/powerprofilesctl launch -- ${pkgs.coreutils}/bin/true";
   };
 
   users.users.${username} = {
