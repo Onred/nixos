@@ -2,11 +2,32 @@
 
 let
   models = import ./models.nix;
-  versions = (builtins.fromJSON (builtins.readFile ./versions.lock.json)).data;
+  image = "ghcr.io/niko1221/strata:latest-cuda13";
 in
 {
-  virtualisation.docker.enable = true;
+  virtualisation.docker = {
+    enable = true;
+    enableOnBoot = false;
+  };
+  # Let Docker own its bridge address across NetworkManager reconnects.
+  networking.networkmanager.unmanaged = [ "interface-name:docker0" ];
+
   hardware.nvidia-container-toolkit.enable = true;
+
+  systemd.services.strata-update = {
+    description = "Refresh the Strata image for the next model launch";
+    startAt = "daily";
+    requires = [ "docker.socket" ];
+    after = [ "docker.socket" "network-online.target" ];
+    wants = [ "network-online.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      # A missed daily run can start before networking returns from suspend.
+      ExecStartPre = "${pkgs.networkmanager}/bin/nm-online -q --timeout=60";
+      ExecStart = "${pkgs.docker}/bin/docker pull ${image}";
+    };
+  };
+  systemd.timers.strata-update.timerConfig.Persistent = true;
 
   services.llama-swap = {
     enable = true;
@@ -38,7 +59,7 @@ in
           --env TUNE=skip
           --env API_KEY=strata-local-only
           --env 'STRATA_SET=vram-reserve-mib=2048 resident-experts=true'
-          ghcr.io/niko1221/strata@${versions.strata.version}
+          ${image}
         '';
         cmdStop = "${pkgs.docker}/bin/docker stop --time 120 strata-qwen";
       };
@@ -46,8 +67,8 @@ in
   };
 
   systemd.services.llama-swap = {
-    requires = [ "docker.service" ];
-    after = [ "docker.service" ];
+    requires = [ "docker.socket" ];
+    after = [ "docker.socket" ];
     serviceConfig = {
       SupplementaryGroups = [ "docker" ];
       PrivateUsers = lib.mkForce false;
@@ -56,16 +77,4 @@ in
   };
 
   systemd.tmpfiles.rules = [ "d /var/lib/strata 0750 root root -" ];
-
-  environment.persistence."/persist".directories = [
-    "/var/lib/strata"
-    "/var/lib/docker"
-    "/var/lib/containerd"
-  ];
-
-  services.restic.backups.desktop.exclude = [
-    "/persist/var/lib/strata"
-    "/persist/var/lib/docker"
-    "/persist/var/lib/containerd"
-  ];
 }

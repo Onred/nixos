@@ -1,5 +1,9 @@
-{ username, ... }:
+{ config, username, ... }:
 
+let
+  home = config.users.users.${username}.home;
+  desktop = config.services.restic.backups.desktop;
+in
 {
   services.restic.backups.desktop = {
     repository = "/mnt/data/backups/restic";
@@ -7,15 +11,23 @@
     initialize = true;
     inhibitsSleep = true;
 
-    paths = [
-      "/home/${username}"
-      "/persist"
-    ];
-
-    exclude = [
-      "/home/${username}/.cache"
-      "/home/${username}/.local/share/Trash"
-      "/persist/var/lib/restic/password"
+    paths = [ home ];
+    exclude = map (path: "${home}/${path}") [
+      ".cache"
+      ".local/share/Trash"
+      ".codex/packages"
+      ".codex/.tmp"
+      ".codex/cache"
+      ".npm/_cacache"
+      ".npm/_npx"
+      ".config/CurseForge/Cache"
+      ".config/CurseForge/Code Cache"
+      ".config/CurseForge/agent/FileCache"
+      # Keep Steam userdata and Proton prefixes, which can contain saves.
+      ".local/share/Steam/steamapps/common"
+      ".local/share/Steam/steamapps/downloading"
+      ".local/share/Steam/steamapps/shadercache"
+      ".local/share/Steam/steamapps/temp"
     ];
 
     pruneOpts = [
@@ -33,14 +45,7 @@
   };
 
   systemd.services.restic-backups-desktop.unitConfig = {
-    ConditionPathExists = "/var/lib/restic/password";
+    ConditionPathExists = desktop.passwordFile;
     RequiresMountsFor = "/mnt/data";
   };
-
-  environment.persistence."/persist".files = [
-    {
-      file = "/var/lib/restic/password";
-      parentDirectory.mode = "0700";
-    }
-  ];
 }

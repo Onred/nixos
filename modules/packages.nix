@@ -6,10 +6,12 @@
 }:
 
 let
+  unstable = inputs.unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   codex = inputs.codex.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   programs.direnv.enable = true;
+  programs.chromium.enable = true;
   programs.firefox.enable = true;
   programs.localsend = {
     enable = true;
@@ -23,6 +25,7 @@ in
 
   users.users.${username}.packages = with pkgs; [
     alacritty
+    unstable.bitwarden-desktop
     chromium
     discord
     drawy
@@ -30,7 +33,6 @@ in
     libreoffice-qt6
     pavucontrol
     vscode
-    zed-editor
     btop
     fastfetch
     neovim

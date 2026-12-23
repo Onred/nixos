@@ -3,21 +3,22 @@
 
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-26.11";
+    unstable.url = "nixpkgs/nixos-unstable";
+
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Nixpkgs PR #589479, until our channel ships Looking Glass B8.
+    looking-glass = {
+      url = "github:NixOS/nixpkgs/a304a0e1d9d7359fa40f96618691d1e2774b0ca3";
+      flake = false;
+    };
 
     codex = {
       url = "github:sadjow/codex-cli-nix";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    disko = {
-      url = "github:nix-community/disko/latest";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    impermanence = {
-      url = "github:nix-community/impermanence";
-      inputs.nixpkgs.follows = ""; # Remove unneeded dev dependency
-      inputs.home-manager.follows = ""; # Remove unneeded dev dependency
     };
   };
 
@@ -32,7 +33,10 @@
         hostName = "nixos";
       };
 
-      modules = [ ./configuration.nix ];
+      modules = [
+        inputs.lanzaboote.nixosModules.lanzaboote
+        ./configuration.nix
+      ];
     };
   };
 }

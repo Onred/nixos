@@ -4,6 +4,16 @@ let
   models = import ./models.nix;
   voxtype = pkgs.voxtype-onnx;
 
+  parakeet = pkgs.linkFarm models.parakeet.directory (
+    pkgs.lib.mapAttrsToList (name: sha256: {
+      inherit name;
+      path = pkgs.fetchurl {
+        inherit sha256;
+        url = "${models.parakeet.baseUrl}/${name}";
+      };
+    }) models.parakeet.hashes
+  );
+
   # Nixpkgs ships the launcher but omits its QML files.
   voxtypeOsdQml = pkgs.runCommand "voxtype-osd-quickshell-qml" { } ''
     mkdir -p "$out"
@@ -30,20 +40,23 @@ let
     };
 
     parakeet = {
-      model = "/home/${username}/.local/share/voxtype/models/${models.parakeet.directory}";
+      model = "${parakeet}";
       model_type = "tdt";
-      # Streaming forces toggle activation instead of hold-to-talk.
+      # This model is the batch TDT export.
       streaming = false;
       on_demand_loading = true;
     };
 
     output = {
-      mode = "type";
-      driver_order = [ "ydotool" "clipboard" ];
-      fallback_to_clipboard = true;
+      # Paste once instead of sending a long sequence of terminal keystrokes.
+      mode = "paste";
+      paste_keys = "ctrl+shift+v";
+      driver_order = [ "ydotool" ];
+      auto_submit = false;
+      restore_clipboard = false;
     };
 
-    text.smart_auto_submit = true;
+    text.smart_auto_submit = false;
 
     osd = {
       enabled = true;
@@ -55,7 +68,7 @@ in
   programs.ydotool.enable = true;
 
   users.users.${username} = {
-    # Keyboard input for hold/release detection; virtual keyboard for typing.
+    # Hold/release detection and the virtual paste shortcut.
     extraGroups = [
       "ydotool"
       "input"
@@ -87,6 +100,7 @@ in
     ];
     unitConfig.ConditionUser = username;
     path = [
+      pkgs.which
       pkgs.ydotool
       pkgs.wl-clipboard
       voxtype
