@@ -1,5 +1,3 @@
-{ ... }:
-
 let
   subvolume = name: {
     device = "/dev/mapper/cryptroot";
