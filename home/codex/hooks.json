@@ -1,0 +1,8 @@
+{
+  "hooks": {
+    "PreModelRequest": [{ "hooks": [{ "type": "command", "command": "bash ~/.codex/keep-awake.sh" }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "bash ~/.codex/keep-awake.sh" }] }],
+    "Interrupt": [{ "hooks": [{ "type": "command", "command": "bash ~/.codex/keep-awake.sh" }] }],
+    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "bash ~/.codex/keep-awake.sh" }] }]
+  }
+}

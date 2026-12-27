@@ -25,6 +25,11 @@ in
   programs.gamescope.enable = true;
   programs.gamemode = {
     enable = true;
+    settings.general = {
+      ioprio = "off";
+      # GameMode 1.8.2 skips iGPU checks at 10000 and logs an error for -1.
+      igpu_power_threshold = 10000;
+    };
     # Release a brief profile hold to restore Plasma's AMD P-State preference.
     settings.custom.end = "${pkgs.power-profiles-daemon}/bin/powerprofilesctl launch -- ${pkgs.coreutils}/bin/true";
   };

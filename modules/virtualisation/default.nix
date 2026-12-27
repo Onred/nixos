@@ -3,7 +3,6 @@
 {
   imports = [
     ./looking-glass.nix
-    ./networking.nix
     ./backup.nix
   ];
 
@@ -12,6 +11,9 @@
 
   virtualisation.libvirtd = {
     enable = true;
+    allowedBridges = [ "virbr0" "br-vpn" ];
+    hooks.qemu.work-network =
+      pkgs.writeShellScript "work-network" (builtins.readFile ./check-network.sh);
     onShutdown = "shutdown";
     qemu = {
       swtpm.enable = true;

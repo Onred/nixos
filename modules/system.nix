@@ -1,6 +1,5 @@
 {
   fullName,
-  hostName,
   lib,
   pkgs,
   username,
@@ -11,7 +10,7 @@
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.loader = {
     systemd-boot.enable = lib.mkForce false;
-    timeout = 8;
+    timeout = 3;
     efi.canTouchEfiVariables = true;
   };
 
@@ -30,15 +29,6 @@
     "flakes"
   ];
   nixpkgs.config.allowUnfree = true;
-
-  networking = {
-    hostName = hostName;
-    networkmanager = {
-      enable = true;
-      # NetworkManager reads the global default as a bitmask. 64 enables magic packets.
-      settings.connection."ethernet.wake-on-lan" = 64;
-    };
-  };
 
   hardware.bluetooth.enable = true;
   hardware.graphics.enable = true;

@@ -5,6 +5,11 @@
     nixpkgs.url = "nixpkgs/nixos-26.11";
     unstable.url = "nixpkgs/nixos-unstable";
 
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -22,21 +27,30 @@
     };
   };
 
-  outputs = inputs: {
-    nixosConfigurations.nixos = inputs.nixpkgs.lib.nixosSystem {
+  outputs = inputs:
+    let
       system = "x86_64-linux";
-
-      specialArgs = {
-        inherit inputs;
+      identity = {
         username = "onred";
         fullName = "Onred";
         hostName = "nixos";
       };
+    in
+    {
+      homeConfigurations.${identity.username} = inputs.home-manager.lib.homeManagerConfiguration {
+        pkgs = inputs.nixpkgs.legacyPackages.${system};
+        extraSpecialArgs = identity;
+        modules = [ ./home ];
+      };
 
-      modules = [
-        inputs.lanzaboote.nixosModules.lanzaboote
-        ./configuration.nix
-      ];
+      nixosConfigurations.${identity.hostName} = inputs.nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = identity // { inherit inputs; };
+
+        modules = [
+          inputs.lanzaboote.nixosModules.lanzaboote
+          ./configuration.nix
+        ];
+      };
     };
-  };
 }
