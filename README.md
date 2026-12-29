@@ -43,3 +43,13 @@ sudo systemd-cryptenroll --tpm2-device=auto --tpm2-with-pin=no \
 ```
 
 Reboot to check that the system reaches the desktop without a password prompt.
+
+## Backups
+
+Create `/var/lib/restic/password` containing your backup password. If starting
+fresh, move any existing `/mnt/data/backups/restic` repository aside first.
+A new repository will be created automatically.
+
+## Documentation
+
+See [UniFi setup](docs/unifi.md) for routing and remote wake.

@@ -1,14 +1,95 @@
 let
   parakeetRev = "b4508be0373bcd39598369c1473454f826b71815";
+
+  flashOptions = ''
+    --env KV=int8
+    --env 'STRATA_SET=vram-reserve-mib=2048 resident-experts=true'
+  '';
+
+  qwen4Options = ''
+    --env KV=int8
+    --env STRATA_SET=vram-reserve-mib=2048
+  '';
 in
 {
-  qwen = {
-    family = "qwen";
-    quant = "IQ3_XXS";
-    serverName = "qwen3.8-flash-next-iq3_xxs";
-    displayName = "Qwen3.8 Flash Next IQ3_XXS";
-    context = 131072;
-    output = 16384;
+  context = 131072;
+  output = 16384;
+
+  strata = {
+    qwen-flash = {
+      name = "Qwen3.8 Flash Next IQ3_XXS";
+      family = "qwen";
+      quant = "IQ3_XXS";
+      serverName = "qwen3.8-flash-next-iq3_xxs";
+      options = flashOptions;
+    };
+
+    qwen4 = {
+      name = "Qwen4 35B A3B Balanced";
+      family = "qwen4-35b-a3b";
+      quant = "Balanced";
+      serverName = "qwen4-35b-a3b-balanced";
+      options = qwen4Options;
+    };
+
+    qwen4-compact = {
+      name = "Qwen4 35B A3B Compact";
+      family = "qwen4-35b-a3b";
+      quant = "Compact";
+      serverName = "qwen4-35b-a3b-compact";
+      options = qwen4Options;
+    };
+
+    inkling = {
+      name = "Inkling 2 Mini SQ-20";
+      family = "inkling-2-mini";
+      quant = "SQ-20";
+      serverName = "inkling-2-mini-sq-20";
+    };
+
+    ornith = {
+      name = "Ornith 1.5 35B A3B Q4_K_M";
+      family = "ornith";
+      quant = "Q4_K_M";
+      serverName = "ornith-1.5-35b-a3b-q4_k_m";
+    };
+
+    qwen36 = {
+      name = "Qwen3.6 35B A3B UD-Q4_K_XL";
+      family = "qwen36";
+      quant = "UD-Q4_K_XL";
+      serverName = "qwen3.6-35b-a3b-ud-q4_k_xl";
+    };
+
+    swift = {
+      name = "Swift 1.5 IQ3_XXS";
+      family = "swift";
+      quant = "IQ3_XXS";
+      serverName = "swift-1.5-iq3_xxs";
+      options = flashOptions;
+    };
+
+    coder = {
+      name = "Qwen3.8 Flash Next Coder IQ1_M";
+      family = "coder";
+      quant = "IQ1_M";
+      serverName = "qwen3.8-flash-next-coder-iq1_m";
+      options = flashOptions;
+    };
+
+    glimmer = {
+      name = "Meta Muse Glimmer 1.5 30B IQ3_S";
+      family = "glimmer";
+      quant = "GSQ-RCO-IQ3_S";
+      serverName = "glimmer-gsq-rco-iq3_s";
+    };
+
+    mistral-nano = {
+      name = "Mistral 5 NemoChonk Nano Compact";
+      family = "nemochonk";
+      quant = "Compact";
+      serverName = "nemochonk-compact";
+    };
   };
 
   parakeet = {

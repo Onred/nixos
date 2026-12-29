@@ -2,6 +2,7 @@
   imports = [
     ./hardware-configuration.nix
     ./modules/system.nix
+    ./modules/networking.nix
     ./modules/filesystems.nix
     ./modules/audio.nix
     ./modules/kde-plasma.nix
