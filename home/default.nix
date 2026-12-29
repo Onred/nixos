@@ -4,6 +4,8 @@
   imports = [
     ./git.nix
     ./codex
+    ./looking-glass.nix
+    ./opencode.nix
   ];
 
   home = {

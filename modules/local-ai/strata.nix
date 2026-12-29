@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 
 let
-  models = import ./models.nix;
+  inherit (import ./models.nix) context strata;
   image = "ghcr.io/niko1221/strata:latest-cuda13";
 in
 {
@@ -35,14 +35,14 @@ in
     port = 8082;
     settings = {
       healthCheckTimeout = 7200;
-      models.qwen-flash = {
+      models = lib.mapAttrs (id: model: {
         proxy = "http://127.0.0.1:\${PORT}";
         checkEndpoint = "/health";
-        useModelName = models.qwen.serverName;
+        useModelName = model.serverName;
         ttl = 120;
         unloadTimeout = 150;
         cmd = ''
-          ${pkgs.docker}/bin/docker run --rm --pull=missing --name strata-qwen
+          ${pkgs.docker}/bin/docker run --rm --pull=missing --name strata-${id}
           --device=nvidia.com/gpu=all
           --publish 127.0.0.1:''${PORT}:8080
           --volume /var/lib/strata:/data
@@ -50,19 +50,19 @@ in
           --shm-size=2g
           --memory=40g --memory-swap=40g
           --stop-timeout=120
-          --env FAMILY=${models.qwen.family}
-          --env MODEL=${models.qwen.quant}
-          --env CONTEXT=${toString models.qwen.context}
+          --env PRESET=${id}
+          --env FAMILY=${model.family}
+          --env MODEL=${model.quant}
+          --env CONTEXT=${toString context}
           --env PARALLEL=1
           --env VISION=off
-          --env KV=int8
           --env TUNE=skip
           --env API_KEY=strata-local-only
-          --env 'STRATA_SET=vram-reserve-mib=2048 resident-experts=true'
+          ${model.options or ""}
           ${image}
         '';
-        cmdStop = "${pkgs.docker}/bin/docker stop --time 120 strata-qwen";
-      };
+        cmdStop = "${pkgs.docker}/bin/docker stop --time 120 strata-${id}";
+      }) strata;
     };
   };
 

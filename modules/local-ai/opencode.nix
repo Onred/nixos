@@ -1,7 +1,13 @@
-{ config, pkgs, username, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  username,
+  ...
+}:
 
 let
-  models = import ./models.nix;
+  inherit (import ./models.nix) context output strata;
   home = config.users.users.${username}.home;
 in
 {
@@ -15,7 +21,6 @@ in
   environment.etc."opencode/local.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/config.json";
     model = "strata/qwen-flash";
-    small_model = "strata/qwen-flash";
     autoupdate = false;
     share = "disabled";
     provider.strata = {
@@ -26,16 +31,13 @@ in
         apiKey = "strata-local-only";
         timeout = 7300000;
       };
-      models.qwen-flash = {
-        name = models.qwen.displayName;
+      models = lib.mapAttrs (_: model: {
+        inherit (model) name;
         tool_call = true;
         reasoning = true;
-        limit = {
-          context = models.qwen.context;
-          input = models.qwen.context - models.qwen.output;
-          output = models.qwen.output;
-        };
-      };
+        # OpenCode already reserves room for the reply before compacting.
+        limit = { inherit context output; };
+      }) strata;
     };
     mcp.brave = {
       type = "local";
